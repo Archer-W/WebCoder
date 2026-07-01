@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# WebCoder runtime data (per-job workspaces + artifacts)
+/data/jobs/*
+!/data/jobs/.gitkeep
+
+# Local env / secrets
+.env
+audit.jsonl
+
+# OS
+.DS_Store

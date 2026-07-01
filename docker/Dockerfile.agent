@@ -1,0 +1,35 @@
+# WebCoder agent sandbox image.
+#
+# One image runs BOTH coding CLIs (dev: Claude Code, prod: Copilot). Node 22 (the host
+# has Node 12, which is why real agents run only in here), python for the template's
+# tests, git for the changed-file differ. A non-root user + baked permission-bypass
+# config mean no prompt can ever appear even if a CLI flag drifts (req 6).
+#
+# Build once:  docker build -f docker/Dockerfile.agent -t webcoder-agent:latest .
+FROM node:22-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-pip git tini ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+# Coding CLIs (pin versions in a real deployment for reproducibility).
+RUN npm install -g @anthropic-ai/claude-code @github/copilot
+
+# Non-root runtime user with a stable, writable HOME (the CLIs write session state there).
+RUN useradd -m -u 10001 appuser
+USER appuser
+ENV HOME=/home/appuser
+
+# Defense-in-depth: bake bypass-permissions config so NO prompt appears even if the
+# CLI's autonomy flag changes name. (The adapter also passes the flag, and there is no TTY.)
+RUN mkdir -p /home/appuser/.claude \
+ && printf '{ "permissions": { "defaultMode": "bypassPermissions" } }\n' \
+      > /home/appuser/.claude/settings.json
+
+# Optional: vendor superpowers for Copilot's marketplace (best effort; needs build-time net).
+# RUN copilot plugin marketplace add obra/superpowers-marketplace \
+#  && copilot plugin install superpowers@superpowers-marketplace || true
+
+WORKDIR /work
+# tini reaps zombies; the agent argv is appended by `docker run ... <image> <argv>`.
+ENTRYPOINT ["tini", "--"]

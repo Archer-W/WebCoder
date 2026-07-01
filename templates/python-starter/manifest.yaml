@@ -1,0 +1,5 @@
+name: Python Starter
+description: Minimal Python env-library template with placeholder edit points to fill.
+tags: [python, starter]
+# Optional: a command WebCoder runs (in-container) to verify a generated repo.
+verify: "python -m compileall -q ."

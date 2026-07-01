@@ -1,0 +1,43 @@
+# WebCoder effort ladder — overrides the built-in defaults in
+# backend/webcoder/harness/effort.py. Retune here without a code change; anything you
+# omit falls back to the built-in value for that level.
+#
+# reviewers    : list of independent reviewer personas (each a FRESH agent session over
+#                the committed diff). Length = "how many independent reviewers" (req 4).
+# fix_rounds   : max consolidation-fix passes after review.
+# final_review : run a whole-repo final review pass.
+# plan_driven  : instruct the agent to plan before coding.
+# model_tier   : base | strong | strongest  (mapped to a real model per agent in effort.py)
+# verify       : run the orchestrator-enforced verification gate before packaging.
+
+low:
+  reviewers: []
+  fix_rounds: 0
+  final_review: false
+  plan_driven: false
+  model_tier: base
+  verify: false
+
+medium:
+  reviewers: [spec, quality]
+  fix_rounds: 1
+  final_review: false
+  plan_driven: false
+  model_tier: base
+  verify: true
+
+high:
+  reviewers: [correctness, quality]
+  fix_rounds: 2
+  final_review: true
+  plan_driven: true
+  model_tier: strong
+  verify: true
+
+max:
+  reviewers: [correctness, security, domain]
+  fix_rounds: 3
+  final_review: true
+  plan_driven: true
+  model_tier: strongest
+  verify: true

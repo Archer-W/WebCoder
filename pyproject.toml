@@ -1,0 +1,18 @@
+[project]
+name = "webcoder"
+version = "0.1.0"
+description = "Agentic generation of network-configuration script repos (FastAPI + vanilla-JS + pluggable coding-agent CLI)."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+# `backend` -> the webcoder package; "." -> repo root (for plugins).
+pythonpath = ["backend", "."]
+testpaths = ["tests"]
+addopts = "-q"
+# No pytest-asyncio: async coroutines are driven from sync tests via asyncio.run,
+# and the API is exercised through FastAPI's sync TestClient. Keeps the suite
+# dependency-light and robust across pytest versions.
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
